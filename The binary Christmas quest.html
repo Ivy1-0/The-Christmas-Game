@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The binary Christmas quest</title>
+<meta name="claude:search" content="A Christmas puzzle game where you open four gifts by decoding binary into words with light-up bulb switches, then unlock a Merry Christmas message. A festive code-breaking quest and greeting card.">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#e8f0f6;--card:#fff;--ink:#14294a;--red:#b3203c;--green:#17694f;--gold:#f2b53a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d1b33;--card:#172a4a;--ink:#eef4fb;--red:#e8546c;--green:#4cc49c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1b33;--card:#172a4a;--ink:#eef4fb;--red:#e8546c;--green:#4cc49c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',sans-serif;text-align:center}
+main{max-width:34rem;margin:auto;padding:2rem 1rem}
+h1,h2{font-family:'Mochiy Pop One',sans-serif;line-height:1.25;margin:.3em 0}
+h1{color:var(--red);text-shadow:3px 3px 0 var(--gold)}
+#burst{position:fixed;inset:0;width:100%;height:100%;z-index:-1;fill:#ff8fc7;opacity:.18}
+#hero{width:min(15rem,65%);display:block;margin:auto}
+.blink{animation:blink 4s infinite;transform-origin:100px 108px}
+@keyframes blink{94%,98%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.gift svg{width:100%;display:block}
+.gift.now svg{animation:hop 1s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.blink,.gift.now svg{animation:none!important}}
+h1{font-size:clamp(2rem,8vw,3rem)}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.5rem 0}
+button,input{font:inherit;border-radius:8px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:.5rem}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gift{padding:.3rem}.gift small{display:block;font-size:.8rem}
+.gift.now{border-color:var(--red);border-width:4px}
+.gift.done{opacity:1;border-color:var(--green)}
+section{background:var(--card);border:3px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:1.2rem}
+.code{font:700 1.15rem/1.8 monospace;letter-spacing:.08em}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.bits button{padding:.4rem 0;font-size:.75rem}
+.bits button[aria-pressed=true]{background:var(--gold);color:#14294a}
+input{width:100%;text-align:center;text-transform:uppercase;margin:.6rem 0}
+.go{background:var(--red);border-color:var(--red);color:var(--card);font-weight:700;width:100%}
+#msg{min-height:1.5em;margin:.5rem 0 0}
+.win h2{font-size:clamp(2.4rem,11vw,4rem);color:var(--red)}
+.snow{position:fixed;top:-2rem;width:1.4rem;pointer-events:none;fill:var(--gold);animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+</style>
+</head>
+<body>
+<svg id="burst" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0L-8-90H8ZM0 0L55-70L66-57ZM0 0L90-8V8ZM0 0L70 55L57 66ZM0 0L8 90H-8ZM0 0L-55 70L-66 57ZM0 0L-90 8V-8ZM0 0L-70-55L-57-66Z"/></svg>
+<main>
+<svg id="hero" viewBox="0 0 200 200" role="img" aria-label="Anime cat in a Santa hat">
+<g stroke="#3a2147" stroke-width="3" stroke-linejoin="round">
+<path fill="#ffb45c" d="M140 190Q192 190 180 140Q172 130 166 142Q175 172 135 172Z"/>
+<path fill="#ffb45c" d="M62 198Q66 140 100 140T138 198Z"/>
+<path fill="#ffb45c" d="M46 100L36 30L86 62H114L164 30L154 100Q168 154 100 156Q32 154 46 100Z"/>
+<path fill="#ff9bb5" d="M47 75L43 43L71 61ZM153 75L157 43L129 61Z"/>
+<ellipse fill="#fff" cx="100" cy="134" rx="30" ry="19"/>
+<path fill="#d92f4e" d="M68 66Q80 14 118 20Q150 26 154 68Q136 48 130 66Z"/>
+<rect fill="#fff" x="62" y="60" width="76" height="17" rx="8"/><circle fill="#fff" cx="153" cy="70" r="10"/>
+<circle fill="#ffc94a" cx="100" cy="170" r="10"/>
+<path fill="none" d="M58 128L26 122M58 137L28 143M142 128L174 122M142 137L172 143"/></g>
+<g id="eyes" class="blink"><g fill="#3a2147"><ellipse cx="78" cy="109" rx="10" ry="14"/><ellipse cx="122" cy="109" rx="10" ry="14"/></g><g fill="#5fd0ff"><ellipse cx="78" cy="115" rx="7" ry="6"/><ellipse cx="122" cy="115" rx="7" ry="6"/></g><g fill="#fff"><circle cx="82" cy="103" r="4.5"/><circle cx="126" cy="103" r="4.5"/><circle cx="74" cy="117" r="2"/><circle cx="118" cy="117" r="2"/></g></g>
+<g fill="#ff7fa0" opacity=".55"><ellipse cx="67" cy="128" rx="9" ry="5"/><ellipse cx="133" cy="128" rx="9" ry="5"/></g>
+<path fill="#ff6f91" d="M94 126H106L100 133Z"/><path fill="none" stroke="#3a2147" stroke-width="2.5" stroke-linecap="round" d="M100 133q-3 10-13 5M100 133q3 10 13 5"/>
+</svg>
+<h1>The binary Christmas quest</h1>
+<p>Santa’s computer scrambled the greeting. Crack the code on all four gifts to get it back.</p>
+<div class="gifts" id="gifts"></div>
+<section id="stage" aria-live="polite"></section>
+</main>
+<script>
+const Q=[["JOY","It fills the room when presents are opened."],["SNOW","It makes a Christmas white."],["STAR","It sits at the top of the tree."],["SANTA","He has a very long night."]];
+let n=0;
+const $=id=>document.getElementById(id);
+const bin=c=>c.charCodeAt(0).toString(2).padStart(8,"0");
+function giftSVG(i,open){const c=["#ff6f91","#55c8f0","#ffc94a","#7ed693"][i];return `<svg viewBox="0 0 60 64" aria-hidden="true"><g stroke="#3a2147" stroke-width="2.5" stroke-linejoin="round" fill="${c}"><path d="M10 30H50V60H10Z"/><g transform="${open?"translate(0 -9) rotate(-10 30 26)":""}"><path d="M6 21H54V31H6Z"/><path fill="#fff" d="M30 21Q12 4 18 21ZM30 21Q48 4 42 21Z"/></g></g><g fill="none" stroke="#3a2147" stroke-width="2.5" stroke-linecap="round">${open?'<path d="M18 43l4-4 4 4M34 43l4-4 4 4"/>':'<path d="M21 40v5M39 40v5"/>'}<path d="M25 49q5 5 10 0"/></g></svg>`}
+function gifts(){$("gifts").innerHTML=Q.map((q,i)=>`<button class="gift ${i<n?"done":i===n?"now":""}" disabled>${giftSVG(i,i<n)}<small>${i<n?q[0]:"Gift "+(i+1)}</small></button>`).join("")}
+function play(){
+gifts();
+if(n===Q.length)return win();
+const [w,hint]=Q[n];
+$("stage").innerHTML=`<h2>Gift ${n+1}</h2><div class="code">${[...w].map(bin).join("<br>")}</div><p>Each row is one letter. ${hint}</p>
+<p>Decoder: copy a row by tapping bulbs on for every 1.</p>
+<div class="bits">${[128,64,32,16,8,4,2,1].map(v=>`<button aria-pressed="false" data-v="${v}">${v}</button>`).join("")}</div>
+<p>Your letter: <strong id="letter">none yet</strong></p>
+<form id="f"><input id="a" aria-label="Decoded word" placeholder="Type the word" autocomplete="off"><button class="go">Open gift</button></form><p id="msg"></p>`;
+document.querySelectorAll(".bits button").forEach(b=>b.onclick=()=>{
+b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");
+let t=0;document.querySelectorAll(".bits [aria-pressed=true]").forEach(x=>t+=+x.dataset.v);
+$("letter").textContent=t>=65&&t<=90?String.fromCharCode(t):"not a capital letter yet";
+});
+$("f").onsubmit=e=>{e.preventDefault();
+if($("a").value.trim().toUpperCase()===w){n++;snow(20);play()}
+else $("msg").textContent="Not quite. Check each row with the bulbs and try again."};
+}
+function win(){
+$("eyes").classList.remove("blink");$("eyes").innerHTML='<path fill="none" stroke="#3a2147" stroke-width="5" stroke-linecap="round" d="M67 113q11-16 22 0M111 113q11-16 22 0"/>';
+$("stage").className="win";
+$("stage").innerHTML=`<h2>Merry Christmas!</h2><p>Quest complete. May your day be full of joy, your window full of snow, your tree topped with a star, and may Santa find your door.</p><p class="code">${[..."XOXO"].map(bin).join(" ")}</p><p>(One last secret to decode.)</p><button class="go" id="r">Play again</button>`;
+$("r").onclick=()=>{location.reload();return;$("stage").className="";play()};
+snow(80);
+}
+function snow(k){for(let i=0;i<k;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","-10 -10 20 20");s.innerHTML='<path d="M0-10Q1-1 10 0Q1 1 0 10Q-1 1-10 0Q-1-1 0-10Z"/>';s.setAttribute("class","snow");s.style.left=Math.random()*97+"vw";s.style.animationDuration=3+Math.random()*4+"s";s.style.animationDelay=Math.random()*2+"s";s.onanimationend=()=>s.remove();document.body.append(s)}}
+play();
+</script>
+</body>
+</html>
